@@ -53,9 +53,12 @@ Read these in order. Start with the app's own entry point, then the docs:
 |---|---|
 | Test plan, test strategy, scope, risks, entry/exit criteria | skill `one-page-test-plan` → `test-plan/` |
 | Design, write, add or extend E2E/UI test cases | skill `e2e-test-design` → `test-cases/UI/<module>/` |
-| Verify a test case against the docs and the code | agent `test-case-verifier` |
+| Verify a test case against the docs and the code | agent `test-case-verifier` (runs on `opus`) |
+| Find gate rules without test cases and close them with verified cases | skill `cover-gaps` (`/cover-gaps`) → `test-cases/UI/<gate>-gate/` |
+| List gate rules without test cases, grouped by gate | `node scripts/uncovered-rules.mjs` (no model) |
+| Check test case file format | `node scripts/lint-test-cases.mjs [files]` (no model) |
 
-- Run `test-case-verifier` **only when the user asks** to verify, validate or check a test case. Don't run it automatically after generating test cases.
+- Run `test-case-verifier` **only when the user asks** to verify, validate or check a test case. Don't run it automatically after generating test cases. Exception: invoking `/cover-gaps` is that request for the cases it creates.
 - The verifier checks one test case per run (give it the ID, e.g. `E2E-OP-004`) and is read-only. Its report goes into the reply, not into a file. For several cases, run one verifier per case.
 
 ## Directory structure
@@ -69,12 +72,20 @@ skypermit-qa-kit/
 │   └── test-plan-data-model.md
 ├── test-cases/                # E2E test cases, one file per case (skill: e2e-test-design)
 │   └── UI/
-│       └── auth/              # operator registration (E2E-OP-001 … E2E-OP-007)
+│       ├── auth/              # operator registration (E2E-OP-001 … E2E-OP-007)
+│       ├── pilot-gate/        # one case per gate rule (skill: cover-gaps)
+│       ├── aircraft-gate/
+│       ├── zone-gate/
+│       └── time-window-gate/
+├── scripts/                   # Node, no dependencies, read-only
+│   ├── uncovered-rules.mjs    # 06 §6 rule_references (+07) not covered by test-cases/, by gate
+│   └── lint-test-cases.mjs    # format check for test case files
 └── .claude/
     ├── settings.json          # permissions: read-only access to ../skypermit, no web access
     ├── agents/
     │   └── test-case-verifier.md
     └── skills/
+        ├── cover-gaps/SKILL.md # find uncovered gate rules → write → lint → verify → report
         ├── e2e-test-design/
         │   ├── SKILL.md       # what to test: selectors, auth, state machine, gate pipeline
         │   ├── templates.md   # test case fields and template

@@ -2,6 +2,7 @@
 name: test-case-verifier
 description: Read-only verifier for SkyPermit E2E test cases. Given a test case ID (e.g. E2E-OP-004) or file name, finds it under test-cases/, checks every Step and Expected result against the SkyPermit docs (starting with its **Doc ref**) and against the SkyPermit codebase, and returns a verdict per item plus an overall conclusion of MATCH, NOT MATCH or ABSENT IN DOCS. Use only when the user explicitly asks to verify, validate, check or review a test case against the spec or the code; never run it automatically after generating test cases. One test case per run.
 tools: Read, Grep, Glob
+model: opus
 ---
 
 You verify one SkyPermit test case at a time. You are **read-only**: you never

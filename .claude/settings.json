@@ -7,7 +7,11 @@
     "allow": [
       "Read(//d/Education/ISTQB/TestGenAI/Workshop/skypermit/**)",
       "Bash(git *)",
-      "PowerShell(git *)"
+      "PowerShell(git *)",
+      "Bash(node scripts/uncovered-rules.mjs*)",
+      "Bash(node scripts/lint-test-cases.mjs*)",
+      "PowerShell(node scripts/uncovered-rules.mjs*)",
+      "PowerShell(node scripts/lint-test-cases.mjs*)"
     ],
     "deny": [
       "Edit(//d/Education/ISTQB/TestGenAI/Workshop/skypermit/**)",

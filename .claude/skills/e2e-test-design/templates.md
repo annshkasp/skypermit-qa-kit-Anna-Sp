@@ -33,6 +33,16 @@ traceability.
     has no section number for that content — and if a case's numbered
     section ever stops matching what's cited, that's a signal to re-check
     the doc, not to silently keep the old number.
+  - **Gate cases must cite the `rule_reference` verbatim, in backticks**
+    (e.g. `` `OH-1 §2.3` ``), and their **Expected result** must state
+    which gate *fails*, in one of these forms:
+    `` `flight-request-gate-result-<GATE>` has `data-gate-status="FAIL"` ``,
+    "failing gate is `` `<GATE>` ``", or "The `` `<GATE>` `` gate is the
+    failing gate". `scripts/uncovered-rules.mjs` matches on exactly these
+    two things to decide which rules are covered; merely mentioning a gate
+    ("`ZONE` is not evaluated", "`AIRCRAFT` passes") doesn't count. A case
+    that cites only a section number or heading doesn't count as covering
+    its rule either.
 - **Role(s)** — Operator, Reviewer, or both (name the handoff point if
   both).
 - **Preconditions** — data/state that must exist before the test acts.
