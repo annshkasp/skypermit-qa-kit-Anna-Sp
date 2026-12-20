@@ -18,4 +18,4 @@
 - The UI does not show an error for the first, successful attempt. If a stale `operator-register-error` (for example "already exists") appears next to a signed-in header, that is a failure: the UI would be showing a misleading state.
 - Underlying state: exactly one Operator row and one Supabase Auth user exist for `op-<run-id>@example.test` and `NID-<run-id>`.
 
-**Rationale:** This is the re-trigger case the e2e-test-design skill asks for on any action that commits a write. Uniqueness should stop a second account from being created, but the UI must also not show the losing duplicate request as the result.
+**Rationale:** This is the re-trigger case the ui-test-case-creator skill asks for on any action that commits a write. Uniqueness should stop a second account from being created, but the UI must also not show the losing duplicate request as the result.

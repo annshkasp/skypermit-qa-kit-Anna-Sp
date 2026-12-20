@@ -72,7 +72,7 @@ If the Atlassian tools are unavailable, stop and say so. Don't fall back to `../
 | Task | Use |
 |---|---|
 | Test plan, test strategy, scope, risks, entry/exit criteria | skill `one-page-test-plan` → `test-plan/` |
-| Design, write, add or extend E2E/UI test cases | skill `e2e-test-design` → `test-cases/UI/<module>/` |
+| Design, write, add or extend E2E/UI test cases | skill `ui-test-case-creator` → `test-cases/UI/<module>/` |
 | Verify a test case against the docs and the code | agent `test-case-verifier` (runs on `opus`) |
 | Find gate rules without test cases and close them with verified cases | skill `cover-gaps` (`/cover-gaps`) → `test-cases/UI/<gate>-gate/` |
 | List gate rules without test cases, grouped by gate | `node scripts/uncovered-rules.mjs` (no model; reads local `../skypermit/docs`, see the exception above) |
@@ -93,7 +93,7 @@ skypermit-qa-kit/
 ├── test-plan/                 # one-page test plans (skill: one-page-test-plan)
 │   ├── test-plan.md
 │   └── test-plan-data-model.md
-├── test-cases/                # E2E test cases, one file per case (skill: e2e-test-design)
+├── test-cases/                # UI/E2E test cases, one file per case (skill: ui-test-case-creator)
 │   └── UI/
 │       ├── auth/              # operator registration (E2E-OP-001 … E2E-OP-007)
 │       ├── pilot-gate/        # one case per gate rule (skill: cover-gaps)
@@ -110,8 +110,8 @@ skypermit-qa-kit/
     │   └── test-case-verifier.md
     └── skills/
         ├── cover-gaps/SKILL.md # find uncovered gate rules → write → lint → verify → report
-        ├── e2e-test-design/
-        │   ├── SKILL.md       # what to test: selectors, auth, state machine, gate pipeline
+        ├── ui-test-case-creator/
+        │   ├── SKILL.md       # UI cases only: EP, BVA, state transition; selectors, auth, gate pipeline
         │   ├── templates.md   # test case fields and template
         │   └── examples.md    # worked examples
         ├── one-page-test-plan/SKILL.md
@@ -121,7 +121,7 @@ skypermit-qa-kit/
 
 ### Test case conventions
 
-Source: `.claude/skills/e2e-test-design/` (`SKILL.md`, `templates.md`). If this section and the skill disagree, the skill governs.
+Source: `.claude/skills/ui-test-case-creator/` (`SKILL.md`, `templates.md`). If this section and the skill disagree, the skill governs.
 
 - **Location:** one Markdown file per case at `test-cases/UI/<module>/<ID>-<role-slug>-<summary-slug>.md`, for example `test-cases/UI/auth/E2E-OP-001-operator-register-with-all-fields.md`.
 - **ID:** `E2E-<portal>-<NNN>`. `OP` is the operator portal, `REV` the reviewer queue and `X` a cross-role flow. Numbering is per prefix across all of `test-cases/`, not per folder. Before writing, search `test-cases/` for the prefix and continue from the highest number. Never reuse or renumber an ID, even after a case is deleted.

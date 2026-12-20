@@ -2,7 +2,7 @@
 // lint-test-cases.mjs
 //
 // Checks the format of E2E test case files against the conventions in
-// CLAUDE.md ("Test case conventions") and .claude/skills/e2e-test-design/templates.md.
+// CLAUDE.md ("Test case conventions") and .claude/skills/ui-test-case-creator/templates.md.
 // It checks structure only; whether a case is *correct* is the job of the
 // test-case-verifier agent.
 //

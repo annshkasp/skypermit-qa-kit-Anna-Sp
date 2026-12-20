@@ -20,7 +20,7 @@ The hard rule in `CLAUDE.md` still applies: never write anything under
 |---|---|---|
 | 1. Find uncovered rules | `scripts/uncovered-rules.mjs` | none (script) |
 | 2. Plan: IDs, paths, confirmation | you (main session) | session model |
-| 3. Write one case per rule | one `general-purpose` subagent per rule, using skill `e2e-test-design` | `sonnet` |
+| 3. Write one case per rule | one `general-purpose` subagent per rule, using skill `ui-test-case-creator` | `sonnet` |
 | 4. Quality check 1: format | `scripts/lint-test-cases.mjs` | none (script) |
 | 5. Quality check 2: content | `test-case-verifier`, one run per case | `opus` |
 | 6. One fix round | the writer subagent (via SendMessage), then the verifier again | `sonnet`, then `opus` |
@@ -86,7 +86,7 @@ the angle-bracket values:
 > (already reserved, don't pick another). Rule to cover: gate `<GATE>`,
 > condition "<condition>", `rule_reference` `<rule_reference>`.
 >
-> 1. Load skill `e2e-test-design` and follow it. Read its `templates.md`
+> 1. Load skill `ui-test-case-creator` and follow it. Read its `templates.md`
 >    and `examples.md`, and `CLAUDE.md` "Test case conventions".
 > 2. Read Confluence pages (space `SD1`, ids in `CLAUDE.md` "Requirements in
 >    Confluence", via `mcp__atlassian__getConfluenceContent` with `detail: "full"`): «04 — Frontend
@@ -171,7 +171,7 @@ Every rule should now be covered, except the ones in **Blocked**. If the
 coverage script still lists a rule as uncovered even though its case got
 MATCH, the case's **Doc ref** doesn't contain the `rule_reference`, or its
 **Expected result** doesn't state the failing gate in one of the forms the
-script matches (see `e2e-test-design/templates.md`, "Gate cases"). Treat that as a
+script matches (see `ui-test-case-creator/templates.md`, "Gate cases"). Treat that as a
 lint failure (step 4) and fix it.
 
 ## Step 8: report (in the reply, not a file)
