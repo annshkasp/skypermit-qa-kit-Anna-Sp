@@ -49,7 +49,8 @@ node scripts/uncovered-rules.mjs --json
 ```
 
 The script reads `06-business-rules.md` §6, applies `07-clarifications.md`
-(07 governs), marks rules whose citation is still Open in `05` as
+(07 governs; from local `../skypermit/docs`, the documented exception in
+`CLAUDE.md`), marks rules whose citation is still Open in `05` as
 `blocked`, and compares the result with the **Doc ref** and **Expected
 result** of every case under `test-cases/`. Don't redo this comparison
 yourself and don't add or drop rules by judgment. If the script prints
@@ -87,8 +88,10 @@ the angle-bracket values:
 >
 > 1. Load skill `e2e-test-design` and follow it. Read its `templates.md`
 >    and `examples.md`, and `CLAUDE.md` "Test case conventions".
-> 2. Read `skypermit/docs/04-frontend-spec.md` in full, the rule's section
->    in `06-business-rules.md`, and `05` and `07`. `07` overrides `06`.
+> 2. Read Confluence pages (space `SD1`, ids in `CLAUDE.md` "Requirements in
+>    Confluence", via `mcp__atlassian__getConfluenceContent` with `detail: "full"`): «04 — Frontend
+>    Scope» in full, the rule's section in «06 — Business Rules», and pages
+>    05 and 07. `07` overrides `06`.
 > 3. The scenario: this one rule makes `<GATE>` fail. Every gate before
 >    `<GATE>` in `PILOT → AIRCRAFT → ZONE → TIME_WINDOW` must pass, and the
 >    other conditions of `<GATE>` itself must hold too, so that this rule
@@ -99,7 +102,7 @@ the angle-bracket values:
 > 4. Prefer "Check before submitting" (validate) over submit, since this is
 >    a pure gate-logic case.
 > 5. **Doc ref** must contain the exact `rule_reference` in backticks, e.g.
->    `` `skypermit/docs/06-business-rules.md` — `OH-1 §2.3` (§1.1, §6) ``.
+>    `` `Confluence SD1 «06 — Business Rules»` — `OH-1 §2.3` (§1.1, §6) ``.
 >    **Expected result** must state that `<GATE>` is the failing gate, as
 >    `` `flight-request-gate-result-<GATE>` has `data-gate-status="FAIL"` ``
 >    plus "Underlying validate result: failing gate is `<GATE>`, citing

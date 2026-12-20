@@ -1,6 +1,7 @@
 ---
 name: one-page-test-plan
-description: Generate a one-page test plan for the SkyPermit project from the spec docs in D:\Education\ISTQB\TestGenAI\Workshop\skypermit\docs, covering scope, risks, what we test, definition of ready, definition of done and open questions, every item traced to a doc section. Use this whenever the user asks for a test plan, test strategy, QA plan, "what should we test", test scope, risk assessment or entry/exit criteria for SkyPermit or any of its areas (gates, state machine, API, frontend, auth), even if they don't say "one page" or "test plan" explicitly.
+description: Generate a one-page test plan for the SkyPermit project from the spec docs in Confluence (space SkyPermit Docs, SD1), covering scope, risks, what we test, definition of ready, definition of done and open questions, every item traced to a doc section. Use this whenever the user asks for a test plan, test strategy, QA plan, "what should we test", test scope, risk assessment or entry/exit criteria for SkyPermit or any of its areas (gates, state machine, API, frontend, auth), even if they don't say "one page" or "test plan" explicitly.
+allowed-tools: mcp__atlassian__getConfluenceContent, mcp__atlassian__searchConfluence
 ---
 
 # One-page test plan for SkyPermit
@@ -11,9 +12,10 @@ can start and finish. Every claim traces to a spec doc section.
 
 ## Ground rules
 
-- **Source of truth:** `D:\Education\ISTQB\TestGenAI\Workshop\skypermit\docs\*.md`. That repo is
-  **read-only**: read and search only, never write or run state-changing
-  commands there.
+- **Source of truth:** Confluence pages 01–08 in space `SD1` (ids and how to
+  read them: `CLAUDE.md`, "Requirements in Confluence"). The `skypermit`
+  repo stays **read-only**: read and search only, never write or run
+  state-changing commands there.
 - **Output:** `D:\Education\ISTQB\TestGenAI\Workshop\skypermit-qa-kit\test-plan\`. Default filename
   `test-plan.md`. For a plan scoped to one area, use `test-plan-<area>.md`
   (e.g. `test-plan-gates.md`). Write UTF-8 Markdown.
@@ -29,10 +31,10 @@ can start and finish. Every claim traces to a spec doc section.
 The docs say which one wins when they disagree. Apply this order and mention it
 in Risks or Open questions when it matters:
 
-1. `05-open-questions.md` is the **canonical status** of what's resolved or open.
-2. `07-clarifications.md` **overrides** the literal wording of `06-business-rules.md`.
+1. Page `05` (Open Questions) is the **canonical status** of what's resolved or open.
+2. Page `07` (Clarifications) **overrides** the literal wording of page `06` (Business Rules).
 3. Otherwise treat the specific doc (API contract, state machine) as more
-   authoritative than a summary or diagram (`08-uml-diagrams.md`).
+   authoritative than a summary or diagram (page `08`, UML Diagrams).
 
 If two docs still conflict after this, report it as an Open question. Don't
 pick a winner silently.
@@ -130,7 +132,7 @@ P1/P2 defects, every legal and illegal transition covered, every gate has a
 pass and a fail case for each rule, traceability from each test to its doc
 section, and open questions either closed or recorded as accepted risks.
 
-**Open questions.** Take the still-open rows from `05-open-questions.md` and
+**Open questions.** Take the still-open rows from page `05` and
 any new ambiguity you found while reading. For each, state what it blocks in
 testing (which checks can't get an expected result yet). Don't propose an answer
 as fact. A placeholder suggested by the docs may be noted as "proposed, not

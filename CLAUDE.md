@@ -3,23 +3,43 @@
 This repository is the QA kit for the **SkyPermit** project. Claude uses it to generate testware (test plans, test cases and checklists) from the SkyPermit specification docs, and to verify test cases against those docs and the code. This repo contains no application code.
 
 - **System under test:** `../skypermit` (`D:\Education\ISTQB\TestGenAI\Workshop\skypermit`), a Next.js + Supabase app with Vitest tests. It is **read-only** (see the hard rule below).
-- **Source of truth for requirements:** `../skypermit/docs/`.
+- **Source of truth for requirements:** Confluence, space **SkyPermit Docs** (`SD1`), pages `01`–`08` (see "Requirements in Confluence" below). `../skypermit/docs/` is not read for requirements; the one exception is `scripts/uncovered-rules.mjs`.
+- **Source of truth for `data-testid` values:** the app code, `../skypermit/app/**` and `../skypermit/components/**`.
 
 ## Read before writing testware
 
-Read these in order. Start with the app's own entry point, then the docs:
+Read these in order. Start with the app's own entry point, then the Confluence pages:
 
-1. `../skypermit/CLAUDE.md`: entry point for the app: stack, gate implementation status, conventions.
-2. `docs/01-data-model.md`: the seven entities, their fields, enums, derived values and time handling.
-3. `docs/02-state-machine.md`: the seven flight-request states and the legal transitions. Any other transition must return `409`.
-4. `docs/03-api-contract.md`: all endpoints under `/api/v1`, authentication and authorisation, error semantics (including the `422` body: `failing_gate`, `rule_reference`, `message`) and the gate pipeline shared by `submit` and `validate`.
-5. `docs/04-frontend-spec.md`: the operator portal and reviewer queue, and the **`data-testid` contract**. Every interactive element has a stable `data-testid`, which is the primary hook for UI/E2E tests.
-6. `docs/05-open-questions.md`: the **canonical status** of every open or resolved question. Check it before treating any behavior as known.
-7. `docs/06-business-rules.md`: the gate logic (`PILOT`, `AIRCRAFT`, `ZONE`, `TIME_WINDOW`), thresholds, zone catalogue, cancellation deadline and `rule_reference` values.
-8. `docs/07-clarifications.md`: answers from the business rules owner. Where it conflicts with `06`, **`07` governs**.
-9. `docs/08-uml-diagrams.md`: Mermaid diagrams generated from `01` and `02`. Use it for orientation only; cite `01`/`02` instead.
+1. `../skypermit/CLAUDE.md`: entry point for the app: stack, gate implementation status, conventions. Read it for those only. Its line 3 and its "Read in this order" section tell you to read the local `docs/` files next; don't. Every `docs/NN-….md` it mentions is a local copy of the Confluence page with the same number NN (file names can differ from page titles, e.g. `02-state-machine.md` is «02 — Request Lifecycle»), so read that Confluence page instead.
+2. «01 — Data Model»: the seven entities, their fields, enums, derived values and time handling.
+3. «02 — Request Lifecycle»: the seven flight-request states and the legal transitions. Any other transition must return `409`.
+4. «03 — API Contract»: all endpoints under `/api/v1`, authentication and authorisation, error semantics (including the `422` body: `failing_gate`, `rule_reference`, `message`) and the gate pipeline shared by `submit` and `validate`.
+5. «04 — Frontend Scope»: the operator portal and reviewer queue, and the **`data-testid` contract**. Every interactive element has a stable `data-testid`, which is the primary hook for UI/E2E tests.
+6. «05 — Open Questions — Canonical Status»: the **canonical status** of every open or resolved question. Check it before treating any behavior as known.
+7. «06 — Business Rules»: the gate logic (`PILOT`, `AIRCRAFT`, `ZONE`, `TIME_WINDOW`), thresholds, zone catalogue, cancellation deadline and `rule_reference` values.
+8. «07 — Clarifications — Answers From the Business Rules Owner»: answers from the business rules owner. Where it conflicts with `06`, **`07` governs**.
+9. «08 — UML Diagrams»: Mermaid diagrams (shown as code blocks) generated from `01` and `02`. Use it for orientation only; cite `01`/`02` instead.
 
 **Doc precedence:** `05` is the canonical open/resolved status; `07` overrides `06`; the specific docs (`01`–`04`) beat the diagrams in `08`.
+
+### Requirements in Confluence
+
+Site `skypermit-anna.atlassian.net`, cloudId `ed84ef7a-f3aa-40de-9fa1-e290b0dfcad1`, space **SkyPermit Docs**, key `SD1`, space id `786436`. Read through the project `atlassian` MCP server (not the claude.ai Atlassian connector) with `getConfluenceContent` (by page id: `contentId`, `content_format: "markdown"`, `detail: "full"`; the default `detail` returns only a summary) and `searchConfluence` (CQL, e.g. `space = SD1 AND type = page` to list the pages). Jira tickets may call the space "SkyPermit" and page titles may differ in case; they are the same pages.
+
+| # | Page title | Page id |
+|---|---|---|
+| 01 | 01 — Data Model | 524307 |
+| 02 | 02 — Request Lifecycle | 950273 |
+| 03 | 03 — API Contract | 983041 |
+| 04 | 04 — Frontend Scope | 1015809 |
+| 05 | 05 — Open Questions — Canonical Status | 1048577 |
+| 06 | 06 — Business Rules | 950295 |
+| 07 | 07 — Clarifications — Answers From the Business Rules Owner | 884738 |
+| 08 | 08 — UML Diagrams | 1081345 |
+
+If the Atlassian tools are unavailable, stop and say so. Don't fall back to `../skypermit/docs` silently.
+
+**Exception: `scripts/uncovered-rules.mjs` reads local files.** A Node script can't call MCP, so it still reads `../skypermit/docs/06-business-rules.md` §6 and `07-clarifications.md`. Its rule list is only as current as that local copy. If pages 06 or 07 in Confluence change, the script's output lags until the local docs are updated, which must happen in `skypermit`, never here.
 
 ## Key facts worth not re-deriving
 
@@ -27,7 +47,7 @@ Read these in order. Start with the app's own entry point, then the docs:
 - The weight-band check fails the `AIRCRAFT` gate, not `ZONE` (`07 §1`).
 - `POST /api/v1/flight-requests/{id}/validate` runs the same gate pipeline as `submit` but never changes state, so tests can call it repeatedly as a read-only probe of gate outcomes.
 - Operators authenticate via real Supabase Auth (session cookie). Reviewers are identified by a static `X-Reviewer-Id` header, not a login. A test acting as reviewer never needs a session, and a test acting as operator never sends `X-Reviewer-Id`.
-- `data-testid` values are a stable contract. If a selector seems to be missing in the running app, report it as a bug against `skypermit`; don't fall back to text or CSS selectors.
+- `data-testid` values are a stable contract. Look them up in the code (`../skypermit/app`, `../skypermit/components`), not in Confluence. If a selector seems to be missing in the running app, report it as a bug against `skypermit`; don't fall back to text or CSS selectors.
 - The operator portal's pickers (pilot, aircraft, zone) are deliberately **not** pre-filtered by business rules. A test can select an invalid combination and must expect the failure at validate/submit time, not at selection time.
 
 ## Traceability and open questions
@@ -45,7 +65,7 @@ Read these in order. Start with the app's own entry point, then the docs:
 - Reading, searching and listing files there is allowed.
 - All output goes into this repository (`skypermit-qa-kit`).
 
-`.claude/settings.json` enforces this: it grants read access to `../skypermit`, denies `Edit` there (which also covers `Write` and `NotebookEdit`), and denies `git -C` against it. Keep the paths in `settings.json`, the skills and the agent in sync with this file if the app moves.
+`.claude/settings.json` enforces this: it grants read access to `../skypermit`, denies `Edit` there (which also covers `Write` and `NotebookEdit`), and denies `git -C` against it. Keep the paths in `settings.json`, the skills and the agent in sync with this file if the app moves, and keep the Confluence page ids in sync if pages are recreated.
 
 ## How the work is done
 
@@ -55,8 +75,11 @@ Read these in order. Start with the app's own entry point, then the docs:
 | Design, write, add or extend E2E/UI test cases | skill `e2e-test-design` → `test-cases/UI/<module>/` |
 | Verify a test case against the docs and the code | agent `test-case-verifier` (runs on `opus`) |
 | Find gate rules without test cases and close them with verified cases | skill `cover-gaps` (`/cover-gaps`) → `test-cases/UI/<gate>-gate/` |
-| List gate rules without test cases, grouped by gate | `node scripts/uncovered-rules.mjs` (no model) |
+| List gate rules without test cases, grouped by gate | `node scripts/uncovered-rules.mjs` (no model; reads local `../skypermit/docs`, see the exception above) |
 | Check test case file format | `node scripts/lint-test-cases.mjs [files]` (no model) |
+| Trace a Jira story's acceptance criteria to Confluence: covered / contradicts / not described | skill `skypermit-story-doc-check` (input: JSON from `skypermit-jira-intake`; doesn't read Jira; read-only, reply only) |
+| Parse a Jira issue into JSON: key, title, check_type (from `ui`/`api` label), ACs, Confluence link | skill `skypermit-jira-intake` (input: issue key; read-only, reply only) |
+| Check whether a story's ACs are implemented in `../skypermit` (gate, endpoint, screen, `data-testid`) | agent `implementation-check` (input: JSON from `skypermit-jira-intake` in the prompt; Read/Grep/Glob only) |
 
 - Run `test-case-verifier` **only when the user asks** to verify, validate or check a test case. Don't run it automatically after generating test cases. Exception: invoking `/cover-gaps` is that request for the cases it creates.
 - The verifier checks one test case per run (give it the ID, e.g. `E2E-OP-004`) and is read-only. Its report goes into the reply, not into a file. For several cases, run one verifier per case.
@@ -81,8 +104,9 @@ skypermit-qa-kit/
 │   ├── uncovered-rules.mjs    # 06 §6 rule_references (+07) not covered by test-cases/, by gate
 │   └── lint-test-cases.mjs    # format check for test case files
 └── .claude/
-    ├── settings.json          # permissions: read-only access to ../skypermit, no web access
+    ├── settings.json          # permissions: read-only access to ../skypermit, Confluence read tools, no web access
     ├── agents/
+    │   ├── implementation-check.md # story ACs (intake JSON) → implemented / partial / not_found in code
     │   └── test-case-verifier.md
     └── skills/
         ├── cover-gaps/SKILL.md # find uncovered gate rules → write → lint → verify → report
@@ -90,7 +114,9 @@ skypermit-qa-kit/
         │   ├── SKILL.md       # what to test: selectors, auth, state machine, gate pipeline
         │   ├── templates.md   # test case fields and template
         │   └── examples.md    # worked examples
-        └── one-page-test-plan/SKILL.md
+        ├── one-page-test-plan/SKILL.md
+        ├── skypermit-jira-intake/SKILL.md     # Jira issue → JSON (key, title, check_type, ACs, link)
+        └── skypermit-story-doc-check/SKILL.md # Jira story ACs → where SD1 describes them
 ```
 
 ### Test case conventions
@@ -101,7 +127,7 @@ Source: `.claude/skills/e2e-test-design/` (`SKILL.md`, `templates.md`). If this 
 - **ID:** `E2E-<portal>-<NNN>`. `OP` is the operator portal, `REV` the reviewer queue and `X` a cross-role flow. Numbering is per prefix across all of `test-cases/`, not per folder. Before writing, search `test-cases/` for the prefix and continue from the highest number. Never reuse or renumber an ID, even after a case is deleted.
 - **Title:** `# <ID>: <Title>`. The title states the scenario, not the mechanics (for example "Illegal re-submit of an UNDER_REVIEW request", not "click submit twice").
 - **Fields, in order:** Doc ref, Role(s), Preconditions, Steps, Expected result, Rationale.
-  - **Doc ref:** written as `skypermit/docs/<file>.md`, never `../skypermit/...`. Choose the anchor in this order: a `rule_reference` (for example `OH-1 §2.3`) for gate failures, then a numbered section, then a quoted heading.
+  - **Doc ref:** written as `` `Confluence SD1 «<NN — page title>»` ``, for example `` `Confluence SD1 «06 — Business Rules»` — `OH-1 §2.3` ``. Cases written before the move keep `skypermit/docs/<file>.md`; both forms name the same document by its number, and the linter accepts both. Never `../skypermit/...`. Choose the anchor in this order: a `rule_reference` (for example `OH-1 §2.3`) for gate failures, then a numbered section, then a quoted heading.
   - **Role(s):** Operator, Reviewer, or Operator → Reviewer, naming the handoff point. The two identities never share one flow: the operator uses a session cookie, the reviewer uses `X-Reviewer-Id`.
   - **Preconditions:** the data and state that must exist first. Leave the field out entirely when nothing beyond a fresh page load is needed; don't write "None".
   - **Steps:** numbered, each naming the `data-testid` it acts on and any input value. Bind only to `data-testid`, never to text or CSS. If a selector is missing, report it as a bug against `skypermit`.

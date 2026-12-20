@@ -11,7 +11,9 @@
       "Bash(node scripts/uncovered-rules.mjs*)",
       "Bash(node scripts/lint-test-cases.mjs*)",
       "PowerShell(node scripts/uncovered-rules.mjs*)",
-      "PowerShell(node scripts/lint-test-cases.mjs*)"
+      "PowerShell(node scripts/lint-test-cases.mjs*)",
+      "mcp__atlassian__getConfluenceContent",
+      "mcp__atlassian__searchConfluence"
     ],
     "deny": [
       "Edit(//d/Education/ISTQB/TestGenAI/Workshop/skypermit/**)",

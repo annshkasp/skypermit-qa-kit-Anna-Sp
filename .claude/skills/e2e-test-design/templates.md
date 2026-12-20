@@ -19,11 +19,13 @@ traceability.
   can't cite a doc section, that's a signal the case is either
   untested-project-behavior (fine, but say so explicitly) or a guess (not
   fine — go verify against the docs first).
-  - **Path convention:** always write the path rooted at the repo layout —
-    `skypermit/docs/<file>.md` — never `../skypermit/...`. A relative path
-    only resolves correctly from this skill's own directory; a
-    repo-rooted path stays correct wherever the case gets copied (a
-    ticket, a PR description, a test file elsewhere in this kit).
+  - **Source convention:** cite the Confluence page as
+    `` `Confluence SD1 «<NN — page title>»` `` with the exact page title
+    (see `CLAUDE.md`, "Requirements in Confluence"). The space key and
+    title stay correct wherever the case gets copied (a ticket, a PR
+    description, a test file elsewhere in this kit). Cases written before
+    the move cite `skypermit/docs/<file>.md`; don't rewrite them, and
+    never use `../skypermit/...`.
   - **Anchor choice, most to least stable:** prefer a `rule_reference`
     value (e.g. `OH-1 §2.3`) when the case is about a gate failure — these
     are the actual citations `skypermit` returns in its `422` body, so
@@ -64,7 +66,7 @@ traceability.
 ```markdown
 ### E2E-<portal>-<seq>: <Title>
 
-**Doc ref:** `skypermit/docs/<file>.md` — `<rule_reference or §section>`
+**Doc ref:** `Confluence SD1 «<NN — page title>»` — `<rule_reference or §section>`
 
 **Role(s):** <Operator | Reviewer | Operator → Reviewer>
 
@@ -89,7 +91,7 @@ traceability.
 ```markdown
 ### E2E-OP-002: Illegal re-submit of an UNDER_REVIEW request
 
-**Doc ref:** `skypermit/docs/02-state-machine.md` (transition table,
+**Doc ref:** `Confluence SD1 «02 — Request Lifecycle»` (transition table,
 "Every other pair ... is illegal and returns 409")
 
 **Role(s):** Operator
@@ -109,7 +111,7 @@ traceability.
   `UNDER_REVIEW` from itself.
 - Underlying request: `409`, state unchanged at `UNDER_REVIEW`.
 
-**Rationale:** `02-state-machine.md` names re-submitting an already
+**Rationale:** Page 02 names re-submitting an already
 `UNDER_REVIEW` request as an explicit illegal-transition example. A UI
 that silently "succeeds" here would be masking a real `409` from the
 operator.

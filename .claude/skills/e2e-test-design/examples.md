@@ -36,7 +36,7 @@ request first (`flight-request-create-submit-button`), then validates.
 
 ### E2E-OP-001: Legal transition, DRAFT through submit to UNDER_REVIEW
 
-**Doc ref:** `skypermit/docs/02-state-machine.md` (transition table,
+**Doc ref:** `Confluence SD1 «02 — Request Lifecycle»` (transition table,
 `DRAFT`→submit→`SUBMITTED`→`UNDER_REVIEW`)
 
 **Role(s):** Operator
@@ -71,7 +71,7 @@ gate-failure case below is contrasted against.
 
 ### E2E-OP-003: PILOT gate failure surfaced via "Check before submitting"
 
-**Doc ref:** `skypermit/docs/06-business-rules.md` — `OH-1 §2.3`
+**Doc ref:** `Confluence SD1 «06 — Business Rules»` — `OH-1 §2.3`
 ("Certification not current", §6 rule_reference table)
 
 **Role(s):** Operator
@@ -108,9 +108,9 @@ gate-failure case below is contrasted against.
 
 ### E2E-OP-004: Form does not pre-filter an invalid aircraft/zone pairing
 
-**Doc ref:** `skypermit/docs/04-frontend-spec.md` ("The form does not
-pre-filter"); gate assignment confirmed in `skypermit/docs/07-clarifications.md`
-item 1 — `rule_reference` is `ZC-2026.1 §2` (per `06-business-rules.md` §6)
+**Doc ref:** `Confluence SD1 «04 — Frontend Scope»` ("The form does not
+pre-filter"); gate assignment confirmed in `Confluence SD1 «07 — Clarifications — Answers From the Business Rules Owner»`
+item 1 — `rule_reference` is `ZC-2026.1 §2` (per page 06 §6)
 
 **Role(s):** Operator
 
@@ -132,7 +132,7 @@ item 1 — `rule_reference` is `ZC-2026.1 §2` (per `06-business-rules.md` §6)
 - The picker allows the selection — no client-side filtering.
 - `flight-request-gate-result-AIRCRAFT` has `data-gate-status="FAIL"`:
   validate reports `AIRCRAFT` as the failing gate (per
-  `07-clarifications.md` item 1, this rule lives in the aircraft gate, not
+  page 07 item 1, this rule lives in the aircraft gate, not
   the zone gate, despite `ZC-2026.1 §2`'s literal wording).
 
 **Rationale:** Directly tests the documented "form does not pre-filter"
@@ -144,9 +144,9 @@ might look like an improvement.
 
 ### E2E-X-001: Cross-role flow — operator submits, reviewer approves
 
-**Doc ref:** `skypermit/docs/02-state-machine.md` (`UNDER_REVIEW`→
+**Doc ref:** `Confluence SD1 «02 — Request Lifecycle»` (`UNDER_REVIEW`→
 approve→`APPROVED`); auth mechanisms per
-`skypermit/docs/04-frontend-spec.md`
+`Confluence SD1 «04 — Frontend Scope»`
 
 **Role(s):** Operator → Reviewer (handoff after step 1)
 
@@ -178,7 +178,7 @@ context/cookie jar across both halves without resetting it.
 
 ### E2E-OP-005: Cancellation deadline boundary on an APPROVED request
 
-**Doc ref:** `skypermit/docs/02-state-machine.md` ("Cancellation
+**Doc ref:** `Confluence SD1 «02 — Request Lifecycle»` ("Cancellation
 deadline")
 
 **Role(s):** Operator

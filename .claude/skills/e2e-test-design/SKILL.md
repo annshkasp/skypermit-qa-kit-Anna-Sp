@@ -2,6 +2,7 @@
 name: e2e-test-design
 description: Use when designing or reviewing E2E/UI test cases for SkyPermit's operator or reviewer portal in this QA kit — deciding what scenarios to cover, which data-testid selectors to bind to, and how to structure a test around the state machine and gate pipeline. Not for API-level tests (see api-automation/CLAUDE.md) and not for choosing/configuring a framework.
 argument-hint:  "What scenario are you designing a test for?"
+allowed-tools: mcp__atlassian__getConfluenceContent, mcp__atlassian__searchConfluence
 ---
 
 # E2E test design for SkyPermit
@@ -12,12 +13,15 @@ not about framework mechanics. No E2E framework is chosen yet in this repo
 appears in a `package.json` here. This skill applies regardless of which
 framework eventually lands.
 
-Before designing any test, read `skypermit/docs/04-frontend-spec.md` in
+Before designing any test, read Confluence page «04 — Frontend Scope» in
 full (the two portals, the `data-testid` contract) and skim
-`skypermit/docs/02-state-machine.md` and `06-business-rules.md` for the
+«02 — Request Lifecycle» and «06 — Business Rules» for the
 scenario you're covering. Don't re-derive facts already captured below —
 they're pulled from those docs, but the docs are the source of truth if
-anything drifts.
+anything drifts. Page ids and how to read them: `CLAUDE.md`,
+"Requirements in Confluence". `data-testid` values themselves come from
+the code (`../skypermit/app`, `../skypermit/components`), not from
+Confluence.
 
 ## Selector discipline
 
@@ -51,7 +55,7 @@ anything drifts.
 
 ## Design tests around the state machine, not just the happy path
 
-Source: `skypermit/docs/02-state-machine.md`. Seven states, and **any
+Source: «02 — Request Lifecycle». Seven states, and **any
 transition not explicitly listed is illegal and must surface as an error**
 — including transitions that look plausible, like re-submitting something
 already `UNDER_REVIEW`, or cancelling something already `COMPLETED`.
@@ -70,8 +74,8 @@ For any UI flow that triggers a state transition, design at least:
 
 ## Design tests around the gate pipeline, not just pass/fail
 
-Source: `skypermit/docs/06-business-rules.md` and
-`07-clarifications.md`. Four gates evaluate in fixed order — `PILOT →
+Source: «06 — Business Rules» and
+«07 — Clarifications». Four gates evaluate in fixed order — `PILOT →
 AIRCRAFT → ZONE → TIME_WINDOW` — and stop at the first failure.
 
 - **The request form does not pre-filter.** Pilot, aircraft, and zone
@@ -123,7 +127,7 @@ For each scenario, write down before implementing:
 Every test case gets a formal write-up, not just the informal fields
 above. See `templates.md` in this skill's directory for the required
 structure: **ID** (`E2E-<portal>-<seq>`), **Title**, **Doc ref** (the
-specific `skypermit/docs/` section it traces to), **Role(s)**,
+specific Confluence page and section it traces to), **Role(s)**,
 **Preconditions**, **Steps**, **Expected result**, and **Rationale**. Use
 this format whenever writing a test case down — as a ticket, a design doc,
 or a comment block above the eventual test code.

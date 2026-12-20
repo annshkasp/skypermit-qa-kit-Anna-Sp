@@ -111,9 +111,13 @@ for (const path of targets) {
 
   const docRef = body('Doc ref');
   if (docRef !== null) {
-    if (!/skypermit\/docs\/\d{2}-[a-z0-9-]+\.md/.test(docRef)) errors.push('Doc ref must cite skypermit/docs/<file>.md');
+    const CONFLUENCE = /Confluence SD1 «0[1-8] — [^»]+»/;
+    const LEGACY = /skypermit\/docs\/\d{2}-[a-z0-9-]+\.md/;
+    if (!CONFLUENCE.test(docRef) && !LEGACY.test(docRef)) errors.push('Doc ref must cite a Confluence page: Confluence SD1 «NN — <title>» (legacy: skypermit/docs/<file>.md)');
     if (/\.\.\/skypermit/.test(docRef)) errors.push('Doc ref must use skypermit/docs/..., never ../skypermit/...');
-    if (/08-uml-diagrams/.test(docRef) && !/0[1-7]-[a-z-]+\.md/.test(docRef)) errors.push('Doc ref cites only 08-uml-diagrams.md; cite 01/02 instead');
+    const cites08 = /08-uml-diagrams|«08 — /.test(docRef);
+    const citesOther = /0[1-7]-[a-z-]+\.md|«0[1-7] — /.test(docRef);
+    if (cites08 && !citesOther) errors.push('Doc ref cites only page 08 (UML diagrams); cite 01/02 instead');
   }
 
   const roles = body('Role(s)');
