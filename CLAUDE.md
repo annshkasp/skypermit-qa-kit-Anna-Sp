@@ -80,6 +80,7 @@ If the Atlassian tools are unavailable, stop and say so. Don't fall back to `../
 | Trace a Jira story's acceptance criteria to Confluence: covered / contradicts / not described | skill `skypermit-story-doc-check` (input: JSON from `skypermit-jira-intake`; doesn't read Jira; read-only, reply only) |
 | Parse a Jira issue into JSON: key, title, check_type (from `ui`/`api` label), ACs, Confluence link | skill `skypermit-jira-intake` (input: issue key; read-only, reply only) |
 | Check whether a story's ACs are implemented in `../skypermit` (gate, endpoint, screen, `data-testid`) | agent `implementation-check` (input: JSON from `skypermit-jira-intake` in the prompt; Read/Grep/Glob only) |
+| Anything in Testomat.io: upload cases, create a run, report results and close the run | skill `testomat-sync` (`upsert` / `run` / `report`; shared by the UI and API orchestrators, which never call `mcp__testomatio__*` themselves) |
 
 - Run `test-case-verifier` **only when the user asks** to verify, validate or check a test case. Don't run it automatically after generating test cases. Exception: invoking `/cover-gaps` is that request for the cases it creates.
 - The verifier checks one test case per run (give it the ID, e.g. `E2E-OP-004`) and is read-only. Its report goes into the reply, not into a file. For several cases, run one verifier per case.
@@ -116,7 +117,8 @@ skypermit-qa-kit/
         │   └── examples.md    # worked examples
         ├── one-page-test-plan/SKILL.md
         ├── skypermit-jira-intake/SKILL.md     # Jira issue → JSON (key, title, check_type, ACs, link)
-        └── skypermit-story-doc-check/SKILL.md # Jira story ACs → where SD1 describes them
+        ├── skypermit-story-doc-check/SKILL.md # Jira story ACs → where SD1 describes them
+        └── testomat-sync/SKILL.md     # Testomat.io: upsert cases, create run, report results
 ```
 
 ### Test case conventions
