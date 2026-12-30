@@ -3,6 +3,7 @@ name: skypermit-jira-intake
 description: Takes a SkyPermit Jira issue key (e.g. SKY-8) and returns one JSON object with key, title, check_type (only from the issue's `ui`/`api` label), acceptance_criteria (verbatim list), confluence_url (only a real link present on the issue) and notes. Use it when the user asks to read, parse or "take in" a ticket as structured input, or when another step needs a ticket's ACs, check type and requirements link as data. Do not use it to judge whether the ACs match Confluence (use skypermit-story-doc-check), to write test plans or test cases, to read Confluence pages, or to create, edit, comment on or transition Jira issues. Read-only.
 argument-hint: "<Jira issue key, e.g. SKY-8>"
 model: haiku
+context: fork
 allowed-tools: mcp__atlassian__getJiraIssue, mcp__atlassian__listJiraIssueComments, mcp__atlassian__executeRead
 ---
 

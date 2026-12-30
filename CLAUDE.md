@@ -71,6 +71,7 @@ If the Atlassian tools are unavailable, stop and say so. Don't fall back to `../
 
 | Task | Use |
 |---|---|
+| Take a UI Jira story to approved test cases and a run in Testomat.io | skill `story-to-tests` (`/story-to-tests <KEY>`; stops twice for the user's answer; UI stories only) |
 | Test plan, test strategy, scope, risks, entry/exit criteria | skill `one-page-test-plan` → `test-plan/` |
 | Design, write, add or extend E2E/UI test cases | skill `ui-test-case-creator` → `test-cases/UI/<module>/` |
 | Verify a test case against the docs and the code | agent `test-case-verifier` (runs on `opus`) |
@@ -82,7 +83,7 @@ If the Atlassian tools are unavailable, stop and say so. Don't fall back to `../
 | Check whether a story's ACs are implemented in `../skypermit` (gate, endpoint, screen, `data-testid`) | agent `implementation-check` (input: JSON from `skypermit-jira-intake` in the prompt; Read/Grep/Glob only) |
 | Anything in Testomat.io: upload cases, create a run, report results and close the run | skill `testomat-sync` (`upsert` / `run` / `report`; shared by the UI and API orchestrators, which never call `mcp__testomatio__*` themselves) |
 
-- Run `test-case-verifier` **only when the user asks** to verify, validate or check a test case. Don't run it automatically after generating test cases. Exception: invoking `/cover-gaps` is that request for the cases it creates.
+- Run `test-case-verifier` **only when the user asks** to verify, validate or check a test case. Don't run it automatically after generating test cases. Exceptions: invoking `/cover-gaps` is that request for the cases it creates, and invoking `/story-to-tests` is that request for the story's cases, new and existing.
 - The verifier checks one test case per run (give it the ID, e.g. `E2E-OP-004`) and is read-only. Its report goes into the reply, not into a file. For several cases, run one verifier per case.
 
 ## Directory structure
@@ -110,6 +111,7 @@ skypermit-qa-kit/
     │   ├── implementation-check.md # story ACs (intake JSON) → implemented / partial / not_found in code
     │   └── test-case-verifier.md
     └── skills/
+        ├── story-to-tests/SKILL.md # UI Jira story → checks → verified cases → approval → Testomat.io run
         ├── cover-gaps/SKILL.md # find uncovered gate rules → write → lint → verify → report
         ├── ui-test-case-creator/
         │   ├── SKILL.md       # UI cases only: EP, BVA, state transition; selectors, auth, gate pipeline
