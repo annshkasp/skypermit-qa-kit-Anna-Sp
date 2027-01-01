@@ -135,14 +135,19 @@ must not silently leave out cases. `title` defaults to
 
 `status` is `passed`, `failed` or `skipped`. `failed` and `skipped` need a
 `message` (what was expected and what happened, or why it didn't run).
-`run_time` is optional.
+`run_time` is optional. `test_id` may be missing or `null`: the test is then
+found by `case_id`. `run_id` is always required; never guess it.
+
+The `report` object from `postman-cli-run` is valid input as it is.
 
 1. `runs` `get`. If the run is already finished (`finished_at` is set), stop
    with no writes: don't reopen it. Don't judge by `status`: a closed run shows
    `passed` or `failed`, never "finished".
-2. `testruns` `list` for the `run_id`, and match by `test_id`. **Before writing**,
+2. `testruns` `list` for the `run_id`, and match each result to the one testrun
+   whose `test_title` **starts with** `<case_id>: `. If the result has a
+   `test_id`, it must be the `test_id` of that same testrun. **Before writing**,
    check that every test in the run has exactly one valid result and every result
-   belongs to a test in the run. If not, stop with no writes and list the
+   matches exactly one test in the run. If not, stop with no writes and list the
    differences. Never fill a gap with `skipped` or `passed` yourself.
 3. `testruns` `update` for each one: `testrun_id`, `run_id`, `status`, `message`,
    and `run_time` if given. Write failures exactly like passes, with the message
