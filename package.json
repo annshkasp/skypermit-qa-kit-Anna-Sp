@@ -1,0 +1,7 @@
+{
+  "name": "skypermit-qa-kit",
+  "private": true,
+  "devDependencies": {
+    "postman-cli": "^1.104.0"
+  }
+}
