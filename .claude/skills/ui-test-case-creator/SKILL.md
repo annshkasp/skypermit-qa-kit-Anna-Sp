@@ -1,6 +1,6 @@
 ---
 name: ui-test-case-creator
-description: Use when designing, writing, extending or reviewing UI/E2E test cases for SkyPermit's operator portal or reviewer queue in this QA kit — cases that drive the app through its forms and screens and bind only to data-testid selectors. Derives the full case set with equivalence partitioning, boundary value analysis and state-transition testing, traces every case to Confluence SD1, and writes one file per case under test-cases/UI/<module>/. Do not use for API test cases (direct HTTP calls to /api/v1, status codes, error body shape): those belong to the separate API test-case skill. Not for choosing or configuring a test framework, and not for verifying an existing case against the docs (use the test-case-verifier agent).
+description: Use when designing, writing, extending or reviewing UI/E2E test cases for SkyPermit's operator portal or reviewer queue in this QA kit — cases that drive the app through its forms and screens and bind only to data-testid selectors. Derives the full case set with equivalence partitioning, boundary value analysis and state-transition testing, traces every case to Confluence SD1, and writes one file per case under test-cases/UI/<module>/. Do not use for API test cases (direct HTTP calls to /api/v1, status codes, error body shape): use api-test-case-creator. Not for choosing or configuring a test framework, and not for verifying an existing case against the docs (use the test-case-verifier agent).
 argument-hint:  "Which screen, flow or rule should the UI test cases cover?"
 allowed-tools: mcp__atlassian__getConfluenceContent, mcp__atlassian__searchConfluence
 ---
@@ -11,8 +11,8 @@ This skill writes **UI/E2E test cases only**: every step goes through the
 operator portal or reviewer queue and acts on a `data-testid`. If a
 scenario can only be exercised by calling `/api/v1` directly (a crafted
 request body, a header the UI never sends, an illegal transition no screen
-offers), it is out of scope here: leave it to the separate API test-case
-skill and list it under **Handed to API** in the reply.
+offers), it is out of scope here: leave it to the skill
+`api-test-case-creator` and list it under **Handed to API** in the reply.
 
 This skill is about *deciding what to test and how to structure the test*,
 not about framework mechanics. No E2E framework is chosen yet in this repo
@@ -200,8 +200,8 @@ For each scenario, write down before implementing:
 ## What NOT to test here
 
 - API-level contract details (status codes, error body shape, headers,
-  direct calls to `/api/v1`) — that's the separate API test-case skill's
-  job. A UI test can assert the UI *reflects* a `422` or `409` correctly,
+  direct calls to `/api/v1`) — that's the job of
+  `api-test-case-creator`. A UI test can assert the UI *reflects* a `422` or `409` correctly,
   but shouldn't re-verify the API contract itself.
 - Anything requiring a `skypermit` code change to make testable — flag it
   back per this repo's `CLAUDE.md` instead of working around it (e.g. a

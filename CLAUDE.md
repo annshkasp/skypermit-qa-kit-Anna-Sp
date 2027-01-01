@@ -74,14 +74,17 @@ If the Atlassian tools are unavailable, stop and say so. Don't fall back to `../
 | Take a UI Jira story to approved test cases and a run in Testomat.io | skill `story-to-tests` (`/story-to-tests <KEY>`; stops twice for the user's answer; UI stories only) |
 | Test plan, test strategy, scope, risks, entry/exit criteria | skill `one-page-test-plan` → `test-plan/` |
 | Design, write, add or extend E2E/UI test cases | skill `ui-test-case-creator` → `test-cases/UI/<module>/` |
+| Design, write, add or extend API test cases for one business rule | skill `api-test-case-creator` → `test-cases/api/<module>/` |
 | Verify a test case against the docs and the code | agent `test-case-verifier` (runs on `opus`) |
 | Find gate rules without test cases and close them with verified cases | skill `cover-gaps` (`/cover-gaps`) → `test-cases/UI/<gate>-gate/` |
-| List gate rules without test cases, grouped by gate | `node scripts/uncovered-rules.mjs` (no model; reads local `../skypermit/docs`, see the exception above) |
+| List gate rules without UI test cases, grouped by gate | `node scripts/uncovered-rules.mjs` (no model; ignores API cases; reads local `../skypermit/docs`, see the exception above) |
 | Check test case file format | `node scripts/lint-test-cases.mjs [files]` (no model) |
 | Trace a Jira story's acceptance criteria to Confluence: covered / contradicts / not described | skill `skypermit-story-doc-check` (input: JSON from `skypermit-jira-intake`; doesn't read Jira; read-only, reply only) |
 | Parse a Jira issue into JSON: key, title, check_type (from `ui`/`api` label), ACs, Confluence link | skill `skypermit-jira-intake` (input: issue key; read-only, reply only) |
 | Check whether a story's ACs are implemented in `../skypermit` (gate, endpoint, screen, `data-testid`) | agent `implementation-check` (input: JSON from `skypermit-jira-intake` in the prompt; Read/Grep/Glob only) |
 | Anything in Testomat.io: upload cases, create a run, report results and close the run | skill `testomat-sync` (`upsert` / `run` / `report`; shared by the UI and API orchestrators, which never call `mcp__testomatio__*` themselves) |
+| Build a Postman collection and environment from API test case files (by default only `ST` chains) and `../skypermit/public/openapi.yaml` | skill `postman-collection-builder` (create only: never changes existing collections, never runs anything; returns requests and assertions for review) |
+| Run a Postman collection and get passed/failed/skipped per case for `testomat-sync` `report` | skill `postman-cli-run` (only after the user says «запускай»; redacted logs in `api-automation/runs/`; fixes nothing), through `scripts/run-postman-collection.mjs`; never `postman collection run` directly |
 
 - Run `test-case-verifier` **only when the user asks** to verify, validate or check a test case. Don't run it automatically after generating test cases. Exceptions: invoking `/cover-gaps` is that request for the cases it creates, and invoking `/story-to-tests` is that request for the story's cases, new and existing.
 - The verifier checks one test case per run (give it the ID, e.g. `E2E-OP-004`) and is read-only. Its report goes into the reply, not into a file. For several cases, run one verifier per case.
@@ -95,15 +98,18 @@ skypermit-qa-kit/
 ├── test-plan/                 # one-page test plans (skill: one-page-test-plan)
 │   ├── test-plan.md
 │   └── test-plan-data-model.md
-├── test-cases/                # UI/E2E test cases, one file per case (skill: ui-test-case-creator)
-│   └── UI/
+├── test-cases/                # one file per case
+│   ├── api/                   # API cases by module, API-OP-001 … (skill: api-test-case-creator)
+│   └── UI/                    # UI/E2E cases (skill: ui-test-case-creator)
 │       ├── auth/              # operator registration (E2E-OP-001 … E2E-OP-007)
 │       ├── pilot-gate/        # one case per gate rule (skill: cover-gaps)
 │       ├── aircraft-gate/
 │       ├── zone-gate/
 │       └── time-window-gate/
-├── scripts/                   # Node, no dependencies, read-only
+├── api-automation/runs/       # redacted run logs, not in git (skill: postman-cli-run)
+├── scripts/                   # Node, no dependencies; read-only except run-postman-collection.mjs
 │   ├── uncovered-rules.mjs    # 06 §6 rule_references (+07) not covered by test-cases/, by gate
+│   ├── run-postman-collection.mjs # check / run a collection, redact, results per case
 │   └── lint-test-cases.mjs    # format check for test case files
 └── .claude/
     ├── settings.json          # permissions: read-only access to ../skypermit, Confluence read tools, no web access
@@ -113,6 +119,7 @@ skypermit-qa-kit/
     └── skills/
         ├── story-to-tests/SKILL.md # UI Jira story → checks → verified cases → approval → Testomat.io run
         ├── cover-gaps/SKILL.md # find uncovered gate rules → write → lint → verify → report
+        ├── api-test-case-creator/ # SKILL.md, templates.md, examples.md: BV/EP via validate, ST chains
         ├── ui-test-case-creator/
         │   ├── SKILL.md       # UI cases only: EP, BVA, state transition; selectors, auth, gate pipeline
         │   ├── templates.md   # test case fields and template
@@ -120,10 +127,23 @@ skypermit-qa-kit/
         ├── one-page-test-plan/SKILL.md
         ├── skypermit-jira-intake/SKILL.md     # Jira issue → JSON (key, title, check_type, ACs, link)
         ├── skypermit-story-doc-check/SKILL.md # Jira story ACs → where SD1 describes them
-        └── testomat-sync/SKILL.md     # Testomat.io: upsert cases, create run, report results
+        ├── testomat-sync/SKILL.md     # Testomat.io: upsert cases, create run, report results
+        ├── postman-cli-run/SKILL.md   # run a collection after «запускай» → results per case
+        └── postman-collection-builder/        # API cases + openapi.yaml → new Postman collection + environment
+            ├── SKILL.md
+            └── templates.md   # pre-request and test scripts
 ```
 
 ### Test case conventions
+
+API cases use the same fields as UI cases and differ as follows (source: `.claude/skills/api-test-case-creator/`):
+
+- Location `test-cases/api/<module>/`, ID `API-OP-<NNN>` (`API-REV`, `API-X`), numbered separately from `E2E-…`.
+- **Steps** are HTTP requests to `/api/v1` with one identity each (operator session or `X-Reviewer-Id`, never both). No `data-testid`.
+- **Expected result** gives a status code per step and, for `422`, `failing_gate`, `rule_reference` and `message`. Confluence `03` doesn't name success codes, so `200`/`201` come from `../skypermit/public/openapi.yaml` and are marked `(openapi)`.
+- **Rationale** starts with the technique: `BV — `, `EP — ` or `ST — `.
+
+UI cases:
 
 Source: `.claude/skills/ui-test-case-creator/` (`SKILL.md`, `templates.md`). If this section and the skill disagree, the skill governs.
 

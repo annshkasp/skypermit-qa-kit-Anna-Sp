@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // uncovered-rules.mjs
 //
-// Lists SkyPermit gate rules (rule_reference values) that no test case under
-// test-cases/ covers yet, grouped by gate.
+// Lists SkyPermit gate rules (rule_reference values) that no UI test case under
+// test-cases/ covers yet, grouped by gate. API cases (API-…) are ignored: they
+// don't close a gap in the UI cases that the cover-gaps skill fills.
 //
 // Rule list:  skypermit/docs/06-business-rules.md §6 ("rule_reference values"),
 //             corrected by skypermit/docs/07-clarifications.md (07 governs over 06).
@@ -23,7 +24,7 @@
 //   --cases <dir>  override the cases folder  (default: ./test-cases)
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, resolve, relative, dirname } from 'node:path';
+import { join, resolve, relative, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const GATES = ['PILOT', 'AIRCRAFT', 'ZONE', 'TIME_WINDOW'];
@@ -141,7 +142,7 @@ const field = (text, label) => {
 };
 
 const cases = existsSync(casesDir)
-  ? walk(casesDir).map((path) => {
+  ? walk(casesDir).filter((path) => !/^API-/.test(basename(path))).map((path) => {
       const text = read(path);
       const id = ((text.match(/^#{1,3} (E2E-[A-Z]+-\d+)/m) || [])[1]) || null;
       return {
